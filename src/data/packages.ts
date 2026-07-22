@@ -1,3 +1,7 @@
+import { client } from "../sanity/lib/client";
+import { sanityEnabled } from "../sanity/env";
+import { allPackagesQuery } from "../sanity/lib/queries";
+
 export type PackageCategory = "viagens-biblicas" | "7-igrejas" | "educacao" | "casais";
 
 export interface ItineraryDay {
@@ -50,7 +54,10 @@ export const categoryColors: Record<PackageCategory, string> = {
 // evergreen (departureDate: null) — "próximas saídas sob consulta" — para não
 // exibir datas antigas. Basta preencher departureDate/dateLabel quando houver
 // uma nova saída confirmada para o card e o filtro de datas voltarem a destacá-la.
-export const packages: Package[] = [
+// Conteúdo semente / fallback. É a fonte da migração inicial para o Sanity e a
+// rede de segurança: enquanto o Sanity não estiver configurado (ou se a busca
+// falhar), o site continua exibindo exatamente estes roteiros.
+export const fallbackPackages: Package[] = [
   // =========== VIAGENS BÍBLICAS ===========
   {
     slug: "caravana-israel",
@@ -455,25 +462,51 @@ function byDeparture(a: Package, b: Package): number {
   return 0;
 }
 
+/**
+ * Fonte única dos roteiros. Busca no Sanity quando configurado; caso contrário
+ * (ou em caso de erro) devolve o fallback local. A revalidação de 60s garante
+ * que edições no painel apareçam no site em até ~1 minuto.
+ */
+export async function getAllPackages(): Promise<Package[]> {
+  if (!sanityEnabled || !client) return fallbackPackages;
+  try {
+    const data = await client.fetch<Package[]>(
+      allPackagesQuery,
+      {},
+      { next: { revalidate: 60, tags: ["pacote"] } }
+    );
+    return data.length > 0 ? data : fallbackPackages;
+  } catch (err) {
+    console.error("Falha ao buscar roteiros no Sanity, usando fallback:", err);
+    return fallbackPackages;
+  }
+}
+
 /** Todos os roteiros visíveis (sem os vencidos), ordenados por data. */
-export function getActivePackages(): Package[] {
-  return packages.filter((p) => isActive(p)).sort(byDeparture);
+export async function getActivePackages(): Promise<Package[]> {
+  const all = await getAllPackages();
+  return all.filter((p) => isActive(p)).sort(byDeparture);
 }
 
-export function getFeaturedPackages(): Package[] {
-  return getActivePackages().filter((p) => p.featured);
+export async function getFeaturedPackages(): Promise<Package[]> {
+  return (await getActivePackages()).filter((p) => p.featured);
 }
 
-export function getPackageBySlug(slug: string): Package | undefined {
-  return packages.find((p) => p.slug === slug);
+export async function getPackageBySlug(
+  slug: string
+): Promise<Package | undefined> {
+  return (await getAllPackages()).find((p) => p.slug === slug);
 }
 
-export function getPackagesByCategory(category: PackageCategory): Package[] {
-  return getActivePackages().filter((p) => p.category === category);
+export async function getPackagesByCategory(
+  category: PackageCategory
+): Promise<Package[]> {
+  return (await getActivePackages()).filter((p) => p.category === category);
 }
 
 /** Categorias que têm ao menos um roteiro ativo (para não exibir seções vazias). */
-export function getActiveCategories(): PackageCategory[] {
+export async function getActiveCategories(): Promise<PackageCategory[]> {
+  const active = await getActivePackages();
   const order: PackageCategory[] = ["viagens-biblicas", "7-igrejas", "educacao", "casais"];
-  return order.filter((cat) => getPackagesByCategory(cat).length > 0);
+  return order.filter((cat) => active.some((p) => p.category === cat));
 }

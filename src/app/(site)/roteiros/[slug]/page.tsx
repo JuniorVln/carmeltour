@@ -11,7 +11,7 @@ import {
   Phone,
 } from "lucide-react";
 import {
-  packages,
+  getAllPackages,
   getPackageBySlug,
   getPackagesByCategory,
   categoryLabels,
@@ -25,12 +25,13 @@ type Props = {
 };
 
 export async function generateStaticParams() {
+  const packages = await getAllPackages();
   return packages.map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const pkg = getPackageBySlug(slug);
+  const pkg = await getPackageBySlug(slug);
   if (!pkg) return { title: "Roteiro não encontrado" };
   return {
     title: pkg.title,
@@ -47,10 +48,10 @@ const heroFallbacks: Record<string, string> = {
 
 export default async function RoteiroPagina({ params }: Props) {
   const { slug } = await params;
-  const pkg = getPackageBySlug(slug);
+  const pkg = await getPackageBySlug(slug);
   if (!pkg) notFound();
 
-  const related = getPackagesByCategory(pkg.category)
+  const related = (await getPackagesByCategory(pkg.category))
     .filter((p) => p.slug !== pkg.slug)
     .slice(0, 3);
 

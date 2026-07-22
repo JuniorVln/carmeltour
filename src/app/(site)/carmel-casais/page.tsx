@@ -10,8 +10,8 @@ export const metadata: Metadata = {
     "Retiros e viagens para casais com lazer, programação especial e momentos que renovam o relacionamento. Destinos nacionais e internacionais.",
 };
 
-export default function CarmelCasaisPage() {
-  const pkgs = getPackagesByCategory("casais");
+export default async function CarmelCasaisPage() {
+  const pkgs = await getPackagesByCategory("casais");
 
   return (
     <div>

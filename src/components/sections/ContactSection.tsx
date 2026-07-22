@@ -2,9 +2,14 @@
 
 import { useState } from "react";
 import { Phone, Mail, MapPin, Send } from "lucide-react";
-import { packages } from "@/data/packages";
 
-export default function ContactSection() {
+type RouteOption = { slug: string; title: string };
+
+export default function ContactSection({
+  routes = [],
+}: {
+  routes?: RouteOption[];
+}) {
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
 
@@ -145,13 +150,13 @@ export default function ContactSection() {
                     <option value="" className="text-dark bg-white">
                       Selecione um roteiro
                     </option>
-                    {packages.map((pkg) => (
+                    {routes.map((route) => (
                       <option
-                        key={pkg.slug}
-                        value={pkg.slug}
+                        key={route.slug}
+                        value={route.slug}
                         className="text-dark bg-white"
                       >
-                        {pkg.title}
+                        {route.title}
                       </option>
                     ))}
                     <option value="outro" className="text-dark bg-white">

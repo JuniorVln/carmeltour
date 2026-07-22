@@ -20,8 +20,8 @@ const churches = [
   { name: "Laodicéia", ref: "Ap 3:14-22", note: "A Igreja morna" },
 ];
 
-export default function SevenChurchesPage() {
-  const pkgs = getPackagesByCategory("7-igrejas");
+export default async function SevenChurchesPage() {
+  const pkgs = await getPackagesByCategory("7-igrejas");
 
   return (
     <div>

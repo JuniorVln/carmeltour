@@ -14,8 +14,15 @@ export const metadata: Metadata = {
     "Explore nossos roteiros bíblicos premium para Israel, Turquia, Grécia, Egito e muito mais.",
 };
 
-export default function RoteirosPage() {
-  const activeCategories = getActiveCategories();
+export default async function RoteirosPage() {
+  const activeCategories = await getActiveCategories();
+  const packagesByCategory = Object.fromEntries(
+    await Promise.all(
+      activeCategories.map(
+        async (cat) => [cat, await getPackagesByCategory(cat)] as const
+      )
+    )
+  );
 
   return (
     <div>
@@ -31,7 +38,7 @@ export default function RoteirosPage() {
       <div className="bg-cream min-h-screen py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {activeCategories.map((cat) => {
-            const catPackages = getPackagesByCategory(cat);
+            const catPackages = packagesByCategory[cat];
             return (
               <div key={cat} className="mb-16">
                 <div className="flex items-center justify-between mb-6">

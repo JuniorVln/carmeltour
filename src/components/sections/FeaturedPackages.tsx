@@ -2,8 +2,8 @@ import Link from "next/link";
 import PackageCard from "@/components/ui/PackageCard";
 import { getFeaturedPackages } from "@/data/packages";
 
-export default function FeaturedPackages() {
-  const featured = getFeaturedPackages();
+export default async function FeaturedPackages() {
+  const featured = await getFeaturedPackages();
 
   return (
     <section className="bg-white py-24 lg:py-36">

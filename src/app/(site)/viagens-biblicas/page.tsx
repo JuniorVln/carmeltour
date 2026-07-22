@@ -22,8 +22,8 @@ const destinations = [
   { name: "Coreia", icon: "🇰🇷", desc: "Avivamento do Oriente" },
 ];
 
-export default function ViagensBiblicasPage() {
-  const pkgs = getPackagesByCategory("viagens-biblicas");
+export default async function ViagensBiblicasPage() {
+  const pkgs = await getPackagesByCategory("viagens-biblicas");
 
   return (
     <div>

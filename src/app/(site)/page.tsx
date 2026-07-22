@@ -8,12 +8,17 @@ import EducacaoCTA from "@/components/sections/EducacaoCTA";
 import Testimonials from "@/components/sections/Testimonials";
 import ContactSection from "@/components/sections/ContactSection";
 import FaqSection from "@/components/sections/FaqSection";
+import { getActivePackages } from "@/data/packages";
 
 export const metadata: Metadata = {
   title: "Carmel Tour — Experiências Bíblicas Premium",
 };
 
-export default function HomePage() {
+export default async function HomePage() {
+  const routes = (await getActivePackages()).map((p) => ({
+    slug: p.slug,
+    title: p.title,
+  }));
   return (
     <>
       <Hero />
@@ -23,7 +28,7 @@ export default function HomePage() {
       <SevenChurchesCTA />
       <EducacaoCTA />
       <Testimonials />
-      <ContactSection />
+      <ContactSection routes={routes} />
       <FaqSection />
     </>
   );

@@ -29,8 +29,8 @@ const diferencias = [
   },
 ];
 
-export default function CarmelEducacaoPage() {
-  const pkgs = getPackagesByCategory("educacao");
+export default async function CarmelEducacaoPage() {
+  const pkgs = await getPackagesByCategory("educacao");
 
   return (
     <div>

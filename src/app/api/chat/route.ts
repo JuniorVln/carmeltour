@@ -1,19 +1,13 @@
 import Groq from "groq-sdk";
-import { packages, categoryLabels } from "@/data/packages";
+import { getAllPackages, categoryLabels } from "@/data/packages";
 import { faq } from "@/data/faq";
-
-const catalogSummary = packages
-  .map(
-    (p) =>
-      `- ${p.title} (${categoryLabels[p.category]}): ${p.subtitle}. Duração: ${p.duration}. Destinos: ${p.destinations.join(", ")}. Preço: ${p.price}.`
-  )
-  .join("\n");
 
 const faqSummary = faq
   .map((f) => `P: ${f.question}\nR: ${f.answer}`)
   .join("\n\n");
 
-const SYSTEM_PROMPT = `Você é a assistente virtual da Carmel Tour, empresa especializada em turismo bíblico premium. Seu nome é Carla.
+function buildSystemPrompt(catalogSummary: string) {
+  return `Você é a assistente virtual da Carmel Tour, empresa especializada em turismo bíblico premium. Seu nome é Carla.
 
 Seu estilo é caloroso, leve e conversacional — como uma consultora de viagens amiga que realmente quer entender o sonho de cada pessoa antes de sugerir qualquer coisa.
 
@@ -47,6 +41,7 @@ ${faqSummary}
 - Nunca invente roteiros, preços ou datas que não estão no catálogo
 - Termine respostas com uma pergunta quando estiver explorando o interesse da pessoa
 - Use **negrito** para nomes de roteiros, listas com "- " para itens, sem títulos com #`;
+}
 
 
 export async function POST(request: Request) {
@@ -57,12 +52,20 @@ export async function POST(request: Request) {
       return Response.json({ error: "Mensagens inválidas" }, { status: 400 });
     }
 
+    const packages = await getAllPackages();
+    const catalogSummary = packages
+      .map(
+        (p) =>
+          `- ${p.title} (${categoryLabels[p.category]}): ${p.subtitle}. Duração: ${p.duration}. Destinos: ${p.destinations.join(", ")}. Preço: ${p.price}.`
+      )
+      .join("\n");
+
     const client = new Groq();
     const response = await client.chat.completions.create({
       model: "llama-3.1-8b-instant",
       max_tokens: 400,
       messages: [
-        { role: "system", content: SYSTEM_PROMPT },
+        { role: "system", content: buildSystemPrompt(catalogSummary) },
         ...messages.slice(-10),
       ],
     });
