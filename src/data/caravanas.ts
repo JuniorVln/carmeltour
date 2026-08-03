@@ -53,8 +53,12 @@ export interface Caravana {
   saida: string;
   saidaNota?: string;
   embarque: string;
+  /** Cidade do embarque, exibida numa segunda linha. */
+  embarqueCidade?: string;
   destinos: string[];
   heroImage: string;
+  /** Duas ou mais imagens fazem o topo alternar em slideshow. */
+  heroImages?: string[];
   heroImagePosition?: string;
   /** Vídeo do destino (arquivo em /public/videos). */
   video?: { src: string; poster: string; legenda: string };
@@ -101,14 +105,18 @@ export const caravanas: Caravana[] = [
     duracao: "9 dias",
     saida: "Primeira quinzena de novembro de 2027",
     saidaNota: "Data exata de ida e volta confirmada na abertura oficial do grupo.",
-    embarque: "Aeroporto de Guarulhos (GRU) · São Paulo",
+    embarque: "Aeroporto de Guarulhos (GRU)",
+    embarqueCidade: "São Paulo",
     destinos: ["Israel"],
     heroImage: "/images/heroes/internal-jerusalem.png",
-    video: {
-      src: "/videos/hero-jerusalem.mp4",
-      poster: "/images/hero-jerusalem.jpg",
-      legenda: "Jerusalém — a cidade que encerra a caravana.",
-    },
+    // Slideshow do topo: a foto de Jerusalém alterna com a arte oficial do
+    // Apóstolo Pedro Medina. A arte entra recortada na faixa de cima — o
+    // original traz "CARAVANA PROFÉTICA ISRAEL" em corpo grande, que brigaria
+    // com o título da própria página.
+    heroImages: [
+      "/images/heroes/internal-jerusalem.png",
+      "/images/caravanas/israel-pedro-medina-hero.jpg",
+    ],
     galeria: [
       {
         src: "/images/hero-jerusalem.jpg",
@@ -254,26 +262,27 @@ export const caravanas: Caravana[] = [
     preco: "US$ 3.590",
     precoDetalhe: "por pessoa, em apartamento duplo",
     precoNota: "Valor sujeito à cotação do dólar turismo.",
+    // Texto idêntico ao do card de venda (conferido em 02/08).
     cambioNota:
-      "Este pacote é comercializado em dólar. Para facilitar o parcelamento em reais, utilizamos um valor médio como referência — ao final dos pagamentos dos boletos há o cálculo sobre a variação cambial do pacote, podendo gerar um valor adicional a pagar ou a receber, dependendo do câmbio do dia da apuração.",
+      "Este pacote é comercializado em dólar e, para facilitar o parcelamento em reais, utilizamos um valor médio como referência. Com isso, ao final dos pagamentos dos boletos, haverá o cálculo sobre a variação cambial do pacote, podendo gerar um valor adicional a pagar ou a receber, dependendo do valor do câmbio do dia da apuração.",
     condicoes: [
       {
         nome: "Opção 01 — Parcelas menores",
-        destaque: "14 boletos de R$ 850,00",
+        destaque: "Mais 14 parcelas mensais",
         entrada: "Entrada de R$ 850,00",
         itens: [
-          "Mais 14 boletos mensais de R$ 850,00",
-          "Saldo estimado: R$ 6.384,70",
-          "Saldo em até 12× nos cartões Visa ou Mastercard, com juros da operadora",
+          "14 parcelas mensais no valor de R$ 850,00",
+          "Saldo estimado: R$ 6.384,70 + correção da variação cambial",
+          "Saldo final para pagamento à vista ou em até 12× nos cartões Visa ou Mastercard",
         ],
       },
       {
         nome: "Opção 02 — Integral no boleto",
-        destaque: "14 boletos de aprox. R$ 1.230,09",
-        entrada: "Entrada de R$ 1.913,47",
+        destaque: "Mais 14 boletos mensais",
+        entrada: "Entrada de 10%",
         itens: [
-          "Entrada correspondente a 10% do valor de referência",
-          "Saldo em 14 boletos mensais de aproximadamente R$ 1.230,09",
+          "Entrada correspondente a 10% do valor de referência, por pessoa",
+          "Saldo em 14 boletos mensais",
           "Saldo final: apenas a variação cambial do pacote, se existir",
         ],
       },
@@ -298,7 +307,7 @@ export const caravanas: Caravana[] = [
       {
         question: "Quais são as formas de pagamento?",
         answer:
-          "Há duas condições principais: entrada de R$ 850,00 mais 14 boletos mensais de R$ 850,00, com o saldo em até 12× no cartão; ou entrada de R$ 1.913,47 (10% do valor de referência) com o saldo em 14 boletos mensais de aproximadamente R$ 1.230,09. Outras formas podem ser consultadas com a nossa equipe.",
+          "Há duas condições principais: entrada de R$ 850,00 mais 14 parcelas mensais no valor de R$ 850,00, com o saldo final para pagamento à vista ou em até 12× nos cartões Visa ou Mastercard; ou entrada de 10% do valor de referência com o saldo em 14 boletos mensais. Outras formas podem ser consultadas com a nossa equipe.",
       },
       {
         question: "As refeições estão incluídas?",
@@ -321,14 +330,15 @@ export const caravanas: Caravana[] = [
           "Preencha o formulário desta página com os seus dados. A nossa equipe recebe o seu pedido, entra em contato para confirmar as informações e conduz a reserva e a emissão dos boletos com você.",
       },
     ],
-    whatsapp: "19545894651",
+    // WhatsApp da Bella, a atendente virtual da Carmel dedicada a este grupo.
+    whatsapp: "5551997748687",
     formulario: {
       titulo: "Garanta a sua vaga",
       descricao:
         "Preencha os seus dados abaixo. A equipe da Carmel Tour entra em contato para confirmar as informações, tirar as suas dúvidas e conduzir a reserva com você.",
       permitirDocumento: true,
       documentoAjuda:
-        "Opcional — se já tiver em mãos, anexe a foto do passaporte ou do documento de identidade para adiantar a reserva. JPG, PNG ou PDF de até 5 MB.",
+        "Opcional — se já tiver os documentos em mãos, anexe agora para adiantar a reserva. JPG, PNG ou PDF de até 5 MB por arquivo.",
     },
   },
 ];

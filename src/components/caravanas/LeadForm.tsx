@@ -1,9 +1,24 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Send, Paperclip, CheckCircle2, AlertTriangle, Phone } from "lucide-react";
+import {
+  Send,
+  Paperclip,
+  Check,
+  CheckCircle2,
+  AlertTriangle,
+  Phone,
+} from "lucide-react";
 
-const MAX_FILE_BYTES = 5 * 1024 * 1024; // 5 MB
+const MAX_FILE_BYTES = 5 * 1024 * 1024; // 5 MB por arquivo
+
+/** Documentos que a Carmel pede para conduzir a reserva. Todos opcionais. */
+const DOCUMENTOS = [
+  { campo: "docIdentidade", rotulo: "Documento de identidade ou CNH" },
+  { campo: "docCpf", rotulo: "CPF" },
+  { campo: "docResidencia", rotulo: "Comprovante de residência" },
+  { campo: "docPassaporte", rotulo: "Passaporte" },
+] as const;
 
 interface Props {
   caravanaSlug: string;
@@ -35,27 +50,35 @@ export default function LeadForm({
 }: Props) {
   const [estado, setEstado] = useState<Estado>("idle");
   const [erro, setErro] = useState<string | null>(null);
-  const [arquivo, setArquivo] = useState<string | null>(null);
+  const [arquivos, setArquivos] = useState<Record<string, string>>({});
   const formRef = useRef<HTMLFormElement>(null);
 
   const whatsappFallback = `https://wa.me/${whatsapp}?text=${encodeURIComponent(
     `Olá! Tenho interesse na ${caravanaTitulo} e gostaria de garantir a minha vaga.`
   )}`;
 
-  function handleFile(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) {
-      setArquivo(null);
-      return;
-    }
-    if (file.size > MAX_FILE_BYTES) {
-      setErro("O documento precisa ter no máximo 5 MB.");
-      e.target.value = "";
-      setArquivo(null);
-      return;
-    }
-    setErro(null);
-    setArquivo(file.name);
+  function handleFile(campo: string) {
+    return (e: React.ChangeEvent<HTMLInputElement>) => {
+      const file = e.target.files?.[0];
+      const limpar = () =>
+        setArquivos((a) => {
+          const { [campo]: _, ...resto } = a;
+          return resto;
+        });
+
+      if (!file) {
+        limpar();
+        return;
+      }
+      if (file.size > MAX_FILE_BYTES) {
+        setErro("Cada documento precisa ter no máximo 5 MB.");
+        e.target.value = "";
+        limpar();
+        return;
+      }
+      setErro(null);
+      setArquivos((a) => ({ ...a, [campo]: file.name }));
+    };
   }
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -82,7 +105,7 @@ export default function LeadForm({
 
       setEstado("ok");
       formRef.current?.reset();
-      setArquivo(null);
+      setArquivos({});
     } catch (err) {
       console.error("Falha ao enviar o formulário da caravana:", err);
       setEstado("erro");
@@ -218,11 +241,17 @@ export default function LeadForm({
               <option value="2" className={optionClass}>
                 2 pessoas
               </option>
-              <option value="3-5" className={optionClass}>
-                3 a 5 pessoas
+              <option value="3" className={optionClass}>
+                3 pessoas
               </option>
-              <option value="6+" className={optionClass}>
-                6 ou mais
+              <option value="4" className={optionClass}>
+                4 pessoas
+              </option>
+              <option value="5" className={optionClass}>
+                5 pessoas
+              </option>
+              <option value="5+" className={optionClass}>
+                Mais de 5 pessoas
               </option>
             </select>
           </div>
@@ -276,25 +305,42 @@ export default function LeadForm({
 
         {permitirDocumento && (
           <div>
-            <span className={labelClass}>Documento</span>
-            <label
-              htmlFor="lead-documento"
-              className="flex cursor-pointer items-center gap-3 rounded-[22px] border border-dashed border-white/25 px-5 py-4 transition-colors hover:border-amber/70"
-            >
-              <Paperclip size={15} className="shrink-0 text-amber" />
-              <span className="text-sm text-white/60">
-                {arquivo ?? "Anexar passaporte ou identidade"}
-              </span>
-            </label>
-            <input
-              id="lead-documento"
-              name="documento"
-              type="file"
-              accept="image/jpeg,image/png,application/pdf"
-              onChange={handleFile}
-              className="sr-only"
-            />
-            <p className="mt-2 text-[11px] leading-5 text-white/35">
+            <span className={labelClass}>Documentos</span>
+            <div className="space-y-2.5">
+              {DOCUMENTOS.map((doc) => (
+                <div key={doc.campo}>
+                  <label
+                    htmlFor={`lead-${doc.campo}`}
+                    className={`flex cursor-pointer items-center gap-3 rounded-[22px] border border-dashed px-5 py-3.5 transition-colors ${
+                      arquivos[doc.campo]
+                        ? "border-amber/70 bg-amber/8"
+                        : "border-white/25 hover:border-amber/70"
+                    }`}
+                  >
+                    {arquivos[doc.campo] ? (
+                      <Check size={15} className="shrink-0 text-amber" />
+                    ) : (
+                      <Paperclip size={15} className="shrink-0 text-amber" />
+                    )}
+                    <span className="min-w-0 flex-1 truncate text-sm text-white/60">
+                      {arquivos[doc.campo] ?? doc.rotulo}
+                    </span>
+                    <span className="shrink-0 text-[10px] uppercase tracking-[0.1em] text-white/30">
+                      {arquivos[doc.campo] ? "Trocar" : "Anexar"}
+                    </span>
+                  </label>
+                  <input
+                    id={`lead-${doc.campo}`}
+                    name={doc.campo}
+                    type="file"
+                    accept="image/jpeg,image/png,application/pdf"
+                    onChange={handleFile(doc.campo)}
+                    className="sr-only"
+                  />
+                </div>
+              ))}
+            </div>
+            <p className="mt-2.5 text-[11px] leading-5 text-white/35">
               {documentoAjuda}
             </p>
           </div>

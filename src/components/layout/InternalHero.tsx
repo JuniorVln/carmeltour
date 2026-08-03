@@ -1,4 +1,5 @@
 import Image from "next/image";
+import HeroSlideshow from "@/components/caravanas/HeroSlideshow";
 
 interface InternalHeroProps {
   eyebrow: string;
@@ -8,6 +9,8 @@ interface InternalHeroProps {
   imageAlt: string;
   children?: React.ReactNode;
   position?: string;
+  /** Duas ou mais imagens ativam o slideshow no lugar da imagem fixa. */
+  images?: string[];
 }
 
 export default function InternalHero({
@@ -18,18 +21,23 @@ export default function InternalHero({
   imageAlt,
   children,
   position = "center",
+  images,
 }: InternalHeroProps) {
   return (
     <section className="relative min-h-[560px] lg:min-h-[620px] flex items-end overflow-hidden bg-navy-dark">
-      <Image
-        src={image}
-        alt={imageAlt}
-        fill
-        priority
-        sizes="100vw"
-        className="object-cover"
-        style={{ objectPosition: position }}
-      />
+      {images && images.length > 1 ? (
+        <HeroSlideshow images={images} alt={imageAlt} position={position} />
+      ) : (
+        <Image
+          src={image}
+          alt={imageAlt}
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover"
+          style={{ objectPosition: position }}
+        />
+      )}
       <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(5,17,23,0.96)_0%,rgba(5,17,23,0.84)_36%,rgba(5,17,23,0.38)_65%,rgba(5,17,23,0.12)_100%)]" />
       <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(5,17,23,0.38)_0%,rgba(5,17,23,0.04)_45%,rgba(5,17,23,0.58)_100%)]" />
 

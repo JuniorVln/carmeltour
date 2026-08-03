@@ -70,6 +70,7 @@ export default async function CaravanaLanding({ params }: Props) {
         title={caravana.title}
         description={caravana.subtitle}
         image={caravana.heroImage}
+        images={caravana.heroImages}
         imageAlt={`Paisagem da ${tituloCompleto}`}
         position={caravana.heroImagePosition}
       >
@@ -149,7 +150,7 @@ export default async function CaravanaLanding({ params }: Props) {
                       Volta
                     </div>
                     <div className="font-heading text-2xl leading-tight tracking-[-0.02em] text-dark">
-                      {caravana.duracao} depois
+                      {caravana.duracao} após
                     </div>
                   </div>
                   <div className="bg-white p-7">
@@ -169,6 +170,11 @@ export default async function CaravanaLanding({ params }: Props) {
                     <div className="font-heading text-2xl leading-tight tracking-[-0.02em] text-dark">
                       {caravana.embarque}
                     </div>
+                    {caravana.embarqueCidade && (
+                      <div className="mt-1 text-sm text-dark/55">
+                        {caravana.embarqueCidade}
+                      </div>
+                    )}
                   </div>
                 </div>
                 {caravana.saidaNota && (
@@ -512,7 +518,7 @@ export default async function CaravanaLanding({ params }: Props) {
       {/* Formulário */}
       <section id="inscricao" className="scroll-mt-24 bg-white py-20 lg:py-28">
         <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-10">
-          <div className="grid grid-cols-1 items-center gap-14 lg:grid-cols-[0.9fr_1.1fr] lg:gap-24">
+          <div className="grid grid-cols-1 items-start gap-14 lg:grid-cols-[0.9fr_1.1fr] lg:gap-24">
             <div>
               <span className="eyebrow">Vagas limitadas</span>
               <h2 className="section-title mt-5">
@@ -552,7 +558,15 @@ export default async function CaravanaLanding({ params }: Props) {
                   <dt className="mb-1.5 text-[9px] font-bold uppercase tracking-[0.17em] text-dark/40">
                     Embarque
                   </dt>
-                  <dd className="text-sm text-dark/62">{caravana.embarque}</dd>
+                  <dd className="text-sm text-dark/62">
+                    {caravana.embarque}
+                    {caravana.embarqueCidade && (
+                      <>
+                        <br />
+                        {caravana.embarqueCidade}
+                      </>
+                    )}
+                  </dd>
                 </div>
               </dl>
             </div>

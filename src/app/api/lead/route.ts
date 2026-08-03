@@ -14,8 +14,18 @@ import { NextRequest, NextResponse } from "next/server";
  * o lead nunca some silenciosamente.
  */
 
-const MAX_FILE_BYTES = 5 * 1024 * 1024; // 5 MB
+const MAX_FILE_BYTES = 5 * 1024 * 1024; // 5 MB por arquivo
+/** Teto do e-mail inteiro. O Resend recusa acima de ~40 MB; ficamos bem abaixo. */
+const MAX_TOTAL_BYTES = 18 * 1024 * 1024;
 const TIPOS_ACEITOS = ["image/jpeg", "image/png", "application/pdf"];
+
+/** Campos de anexo aceitos, na ordem em que aparecem no formulário. */
+const DOCUMENTOS = [
+  { campo: "docIdentidade", rotulo: "Identidade ou CNH" },
+  { campo: "docCpf", rotulo: "CPF" },
+  { campo: "docResidencia", rotulo: "Comprovante de residência" },
+  { campo: "docPassaporte", rotulo: "Passaporte" },
+] as const;
 
 const rotulosPagamento: Record<string, string> = {
   "opcao-01": "Opção 01 — entrada de R$ 850 + 14 boletos de R$ 850",
@@ -33,8 +43,10 @@ const rotulosAcomodacao: Record<string, string> = {
 const rotulosPessoas: Record<string, string> = {
   "1": "Somente a pessoa",
   "2": "2 pessoas",
-  "3-5": "3 a 5 pessoas",
-  "6+": "6 ou mais pessoas",
+  "3": "3 pessoas",
+  "4": "4 pessoas",
+  "5": "5 pessoas",
+  "5+": "Mais de 5 pessoas",
 };
 
 function texto(valor: FormDataEntryValue | null): string {
@@ -103,28 +115,46 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  // Documento (opcional)
-  const documento = form.get("documento");
-  let anexo: { filename: string; content: string } | null = null;
+  // Documentos (todos opcionais). Cada anexo é renomeado com o tipo e o nome
+  // da pessoa, para chegar identificado na caixa do atendimento.
+  const anexos: { filename: string; content: string }[] = [];
+  const enviados: string[] = [];
+  let totalBytes = 0;
 
-  if (documento instanceof File && documento.size > 0) {
-    if (documento.size > MAX_FILE_BYTES) {
+  for (const doc of DOCUMENTOS) {
+    const arquivo = form.get(doc.campo);
+    if (!(arquivo instanceof File) || arquivo.size === 0) continue;
+
+    if (arquivo.size > MAX_FILE_BYTES) {
       return NextResponse.json(
-        { error: "O documento precisa ter no máximo 5 MB." },
+        { error: `"${doc.rotulo}" passa de 5 MB. Envie um arquivo menor.` },
         { status: 400 }
       );
     }
-    if (!TIPOS_ACEITOS.includes(documento.type)) {
+    if (!TIPOS_ACEITOS.includes(arquivo.type)) {
       return NextResponse.json(
-        { error: "Anexe uma imagem JPG/PNG ou um arquivo PDF." },
+        { error: `"${doc.rotulo}": anexe uma imagem JPG/PNG ou um PDF.` },
         { status: 400 }
       );
     }
-    const buffer = Buffer.from(await documento.arrayBuffer());
-    anexo = {
-      filename: documento.name || "documento",
+
+    totalBytes += arquivo.size;
+    if (totalBytes > MAX_TOTAL_BYTES) {
+      return NextResponse.json(
+        { error: "Os documentos somados passam do limite de envio." },
+        { status: 400 }
+      );
+    }
+
+    const extensao = arquivo.name.includes(".")
+      ? arquivo.name.slice(arquivo.name.lastIndexOf("."))
+      : "";
+    const buffer = Buffer.from(await arquivo.arrayBuffer());
+    anexos.push({
+      filename: `${doc.rotulo} - ${nome}${extensao}`,
       content: buffer.toString("base64"),
-    };
+    });
+    enviados.push(doc.rotulo);
   }
 
   const apiKey = process.env.RESEND_API_KEY;
@@ -161,7 +191,10 @@ export async function POST(req: NextRequest) {
         ${linha("Acomodação", rotulosAcomodacao[acomodacao] ?? (acomodacao || "—"))}
         ${linha("Pagamento", rotulosPagamento[pagamento] ?? (pagamento || "—"))}
         ${mensagem ? linha("Mensagem", mensagem) : ""}
-        ${linha("Documento anexado", anexo ? anexo.filename : "Não enviou")}
+        ${linha(
+          "Documentos anexados",
+          enviados.length > 0 ? enviados.join(", ") : "Nenhum"
+        )}
         ${caravanaSlug ? linha("Página", `/caravanas/${caravanaSlug}`) : ""}
       </table>
       <div style="padding:18px 28px;background:#F6F2EA;color:#1E1A16;opacity:0.5;font-size:12px;">
@@ -183,7 +216,7 @@ export async function POST(req: NextRequest) {
         reply_to: email,
         subject: `Nova inscrição — ${caravanaTitulo} — ${nome}`,
         html,
-        ...(anexo ? { attachments: [anexo] } : {}),
+        ...(anexos.length > 0 ? { attachments: anexos } : {}),
       }),
     });
 
