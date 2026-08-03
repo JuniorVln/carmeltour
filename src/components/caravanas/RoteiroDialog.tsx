@@ -30,15 +30,15 @@ export default function RoteiroDialog({
       <Dialog.Trigger asChild>{children}</Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-navy-dark/70 backdrop-blur-sm data-[state=open]:animate-in data-[state=open]:fade-in" />
-        <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[min(56rem,calc(100vw-2rem))] max-h-[88vh] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-[28px] bg-cream shadow-2xl focus:outline-none">
+        <Dialog.Content className="fixed left-1/2 top-1/2 z-50 flex max-h-[88svh] w-[min(56rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-[28px] bg-cream shadow-2xl focus:outline-none">
           {/* Cabeçalho */}
-          <div className="flex items-start justify-between gap-6 bg-navy px-6 py-6 sm:px-10">
+          <div className="flex shrink-0 items-start justify-between gap-6 bg-navy px-6 py-6 sm:px-10">
             <div>
               <span className="eyebrow text-amber-light">Roteiro completo</span>
               <Dialog.Title className="mt-2 font-heading text-3xl sm:text-4xl font-medium leading-none tracking-[-0.03em] text-white">
                 {titulo}
               </Dialog.Title>
-              <Dialog.Description className="mt-3 max-w-xl text-xs leading-6 text-white/55">
+              <Dialog.Description className="mt-3 hidden max-w-xl text-xs leading-6 text-white/55 sm:block">
                 {nota ??
                   "Dia a dia da caravana, com os locais visitados em cada etapa."}
               </Dialog.Description>
@@ -51,8 +51,9 @@ export default function RoteiroDialog({
             </Dialog.Close>
           </div>
 
-          {/* Corpo rolável */}
-          <div className="max-h-[calc(88vh-13rem)] overflow-y-auto px-6 py-8 sm:px-10">
+          {/* Corpo rolável — flex-1 + min-h-0 garante que cabeçalho e rodapé
+              caibam na tela mesmo quando o título quebra em várias linhas. */}
+          <div className="min-h-0 flex-1 overflow-y-auto px-6 py-8 sm:px-10">
             <ol className="space-y-7">
               {dias.map((dia) => (
                 <li
@@ -91,7 +92,7 @@ export default function RoteiroDialog({
           </div>
 
           {/* Rodapé */}
-          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-cream-dark bg-white px-6 py-5 sm:px-10">
+          <div className="flex shrink-0 flex-wrap items-center justify-between gap-4 border-t border-cream-dark bg-white px-6 py-5 sm:px-10">
             {pdfUrl ? (
               <a
                 href={pdfUrl}
